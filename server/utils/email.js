@@ -1,33 +1,90 @@
-const BREVO_EMAIL_API_URL = 'https://api.brevo.com/v3/smtp/email';
+const GOOGLE_OAUTH_TOKEN_URL = 'https://oauth2.googleapis.com/token';
+const GMAIL_SEND_API_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send';
 
-const sendEmail = async (recipient, subject, htmlContent) => {
-    const apiKey = process.env.BREVO_API_KEY;
+const getRequiredEmailConfig = () => {
     const senderEmail = process.env.EMAIL_USER;
+    const clientId = process.env.GMAIL_CLIENT_ID;
+    const clientSecret = process.env.GMAIL_CLIENT_SECRET;
+    const refreshToken = process.env.GMAIL_REFRESH_TOKEN;
 
-    if (!apiKey || !senderEmail) {
-        throw new Error('Brevo email configuration is incomplete.');
+    if (!senderEmail || !clientId || !clientSecret || !refreshToken) {
+        throw new Error('Email configuration is incomplete. Set EMAIL_USER, GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, and GMAIL_REFRESH_TOKEN.');
     }
 
-    const response = await fetch(BREVO_EMAIL_API_URL, {
+    if (!/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(senderEmail)) {
+        throw new Error('EMAIL_USER must be a valid Gmail address.');
+    }
+
+    return { senderEmail, clientId, clientSecret, refreshToken };
+};
+
+const getAccessToken = async ({ clientId, clientSecret, refreshToken }) => {
+    const response = await fetch(GOOGLE_OAUTH_TOKEN_URL, {
         method: 'POST',
         headers: {
-            accept: 'application/json',
-            'api-key': apiKey,
-            'content-type': 'application/json'
+            'content-type': 'application/x-www-form-urlencoded'
         },
-        body: JSON.stringify({
-            sender: { name: 'EventSphere', email: senderEmail },
-            to: [{ email: recipient }],
-            subject,
-            htmlContent
+        body: new URLSearchParams({
+            client_id: clientId,
+            client_secret: clientSecret,
+            refresh_token: refreshToken,
+            grant_type: 'refresh_token'
         }),
         signal: AbortSignal.timeout(15000)
     });
 
     if (!response.ok) {
-        const responseBody = await response.json().catch(() => ({}));
-        const details = typeof responseBody.message === 'string' ? `: ${responseBody.message}` : '';
-        throw new Error(`Brevo email request failed with status ${response.status}${details}.`);
+        const details = await response.text();
+        throw new Error(`Google OAuth token request failed with status ${response.status}${details ? `: ${details}` : ''}.`);
+    }
+
+    const tokenResponse = await response.json();
+    if (typeof tokenResponse.access_token !== 'string' || !tokenResponse.access_token) {
+        throw new Error('Google OAuth response did not contain an access token.');
+    }
+
+    return tokenResponse.access_token;
+};
+
+const encodeBase64Lines = (value) => {
+    const base64 = Buffer.from(value, 'utf8').toString('base64');
+    return base64.match(/.{1,76}/g)?.join('\r\n') ?? '';
+};
+
+const sendEmail = async (recipient, subject, htmlContent) => {
+    const emailConfig = getRequiredEmailConfig();
+    if (typeof recipient !== 'string' || !/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(recipient)) {
+        throw new Error('Recipient must be a valid email address.');
+    }
+
+    const accessToken = await getAccessToken(emailConfig);
+    const mimeMessage = [
+        `From: EventSphere <${emailConfig.senderEmail}>`,
+        `To: <${recipient}>`,
+        `Subject: =?UTF-8?B?${Buffer.from(subject, 'utf8').toString('base64')}?=`,
+        'MIME-Version: 1.0',
+        'Content-Type: text/html; charset=UTF-8',
+        'Content-Transfer-Encoding: base64',
+        '',
+        encodeBase64Lines(htmlContent),
+        ''
+    ].join('\r\n');
+
+    const response = await fetch(GMAIL_SEND_API_URL, {
+        method: 'POST',
+        headers: {
+            authorization: `Bearer ${accessToken}`,
+            'content-type': 'application/json'
+        },
+        body: JSON.stringify({
+            raw: Buffer.from(mimeMessage, 'utf8').toString('base64url')
+        }),
+        signal: AbortSignal.timeout(15000)
+    });
+
+    if (!response.ok) {
+        const details = await response.text();
+        throw new Error(`Gmail API email request failed with status ${response.status}${details ? `: ${details}` : ''}.`);
     }
 };
 
