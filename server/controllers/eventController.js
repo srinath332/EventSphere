@@ -58,7 +58,9 @@ exports.createEvent = async (req, res) => {
             totalSeats,
             availableSeats: totalSeats,
             ticketPrice: ticketPrice || 0,
-            image: req.file ? `/uploads/events/${req.file.filename}` : (imageUrl || image || ''),
+            image: req.file
+                ? (req.file.cloudinaryUrl || `/uploads/events/${req.file.filename}`)
+                : (imageUrl || image || ''),
             status: ['draft', 'published', 'completed'].includes(status) ? status : 'published',
             createdBy: req.user.id
         });
