@@ -8,7 +8,10 @@ const transporter = nodemailer.createTransport({
     auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS
-    }
+    },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 20000
 });
 
 const sendBookingEmail = async (userEmail, userName, eventTitle) => {
@@ -56,7 +59,7 @@ const sendOTPEmail = async (userEmail, otp, type) => {
             `
     };
     await transporter.sendMail(mailOptions);
-    console.log(`OTP sent to ${userEmail} for ${type}`);
+    console.log('OTP email sent.');
 };
 
 module.exports = { sendBookingEmail, sendOTPEmail };

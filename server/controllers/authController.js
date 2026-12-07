@@ -33,7 +33,6 @@ const hashedPassword = await bcrypt.hash(password, salt);
          // Create new user
         const user= await User.create({name,email,password: hashedPassword,role:'user',isVerified:false});
 const otp= Math.floor(100000 + Math.random() * 900000).toString();
-console.log(`OTP for ${email}: ${otp}`);
 await OTP.create({email,otp,action:'account_verification'});
 await sendOTPEmail(email, otp,'account_verification');
 
@@ -74,8 +73,16 @@ if(!user.isVerified && user.role==='user'){
 const otp= Math.floor(100000 + Math.random() * 900000).toString();
 await OTP.deleteMany({email,action:'account_verification'}); // Delete any existing OTPs for this email
 await OTP.create({email,otp,action:'account_verification'});
-await sendOTPEmail(email, otp,'account_verification');
-return res.status(400).json({message:'Account not verified. Please check your email for the OTP to verify your account.'});
+try {
+    await sendOTPEmail(email, otp, 'account_verification');
+} catch (error) {
+    console.error('Login verification email failed:', error.message);
+    return res.status(503).json({ message: 'Unable to send the verification email. Please try again later.' });
+}
+return res.status(400).json({
+    message: 'Account not verified. A new verification code has been sent to your email.',
+    needsVerification: true
+});
 }
 res.json({
     message:'Login successful',
