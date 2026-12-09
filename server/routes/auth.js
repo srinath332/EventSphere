@@ -1,7 +1,9 @@
 const express = require('express');
 const router = express.Router();
-const { registerUser, loginUser, verifyOtp, requestPasswordReset, verifyPasswordResetOtp, resetPassword } = require('../controllers/authController');
+const { registerUser, loginUser, verifyOtp, requestPasswordReset, verifyPasswordResetOtp, resetPassword, getCurrentUser } = require('../controllers/authController');
+const { protect } = require('../middleware/auth');
 
+router.get('/me', protect, getCurrentUser);
 router.post('/register', registerUser);
 router.post('/login', loginUser);
 router.post('/verify-otp', verifyOtp);

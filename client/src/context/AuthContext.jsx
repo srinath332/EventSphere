@@ -8,11 +8,49 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const userInfo = localStorage.getItem('userInfo');
-        if (userInfo) {
-            setUser(JSON.parse(userInfo));
-        }
-        setLoading(false);
+        let isMounted = true;
+
+        const restoreSession = async () => {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                localStorage.removeItem('userInfo');
+                setLoading(false);
+                return;
+            }
+
+            try {
+                const { data } = await api.get('/auth/me');
+                if (!isMounted) return;
+                setUser(data);
+                localStorage.setItem('userInfo', JSON.stringify(data));
+            } catch (error) {
+                if (!isMounted) return;
+
+                if (error.response?.status === 401) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('userInfo');
+                    setUser(null);
+                } else {
+                    console.error('Unable to verify saved login session:', error);
+                    const userInfo = localStorage.getItem('userInfo');
+                    if (userInfo) {
+                        try {
+                            setUser(JSON.parse(userInfo));
+                        } catch (parseError) {
+                            console.error('Unable to read saved user information:', parseError);
+                            localStorage.removeItem('userInfo');
+                        }
+                    }
+                }
+            } finally {
+                if (isMounted) setLoading(false);
+            }
+        };
+
+        restoreSession();
+        return () => {
+            isMounted = false;
+        };
     }, []);
 
     const login = async (email, password) => {

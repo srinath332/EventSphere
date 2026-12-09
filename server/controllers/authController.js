@@ -5,6 +5,14 @@ const jwt=require('jsonwebtoken');
 const crypto=require('crypto');
 const { sendOTPEmail } = require('../utils/email');
 
+exports.getCurrentUser = async (req, res) => {
+    res.json({
+        _id: req.user._id,
+        name: req.user.name,
+        email: req.user.email,
+        role: req.user.role
+    });
+};
 
 
 const generateToken= (id,role)=>{
