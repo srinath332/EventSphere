@@ -1,6 +1,6 @@
 import React, { useContext, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiEye, FiEyeOff } from 'react-icons/fi';
+import { FiEye, FiEyeOff, FiLock } from 'react-icons/fi';
 import { AuthContext } from '../context/AuthContext';
 
 const ForgotPassword = () => {
@@ -94,10 +94,15 @@ const ForgotPassword = () => {
                 : 'Password updated';
 
     return (
-        <div className="max-w-md mx-auto mt-20 bg-white p-8 rounded-xl shadow-lg border border-gray-100">
-            <div className="text-center mb-8">
-                <h2 className="text-3xl font-extrabold text-gray-900 mb-2">{title}</h2>
-                <p className="text-gray-500">
+        <div className="mx-auto flex min-h-[calc(100vh-150px)] w-full max-w-lg items-center py-8">
+        <div className="surface-card w-full p-6 sm:p-9">
+            <div className="mb-8 text-center">
+                <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-[16px] bg-[#f0f3e7] text-[#657d32]">
+                    <FiLock size={18} />
+                </div>
+                <p className="mb-2 text-[0.65rem] font-black uppercase tracking-[0.2em] text-[#7b8960]">Account recovery</p>
+                <h2 className="mb-2 text-3xl font-black tracking-[-0.05em] text-neutral-950">{title}</h2>
+                <p className="text-sm leading-6 text-neutral-500">
                     {step === 'email' && 'Enter your email and we’ll send you a verification code.'}
                     {step === 'otp' && `Enter the 6-digit code sent to ${email}. It expires in 5 minutes.`}
                     {step === 'password' && 'Your code is verified. Enter your new password below.'}
@@ -106,12 +111,12 @@ const ForgotPassword = () => {
             </div>
 
             {message && (
-                <div role="status" className="bg-green-50 text-green-700 p-3 rounded-lg mb-6 text-center border border-green-100">
+                <div role="status" className="mb-6 rounded-2xl border border-[#dce8bd] bg-[#f3f7e9] p-4 text-center text-sm font-medium text-[#526b2b]">
                     {message}
                 </div>
             )}
             {error && (
-                <div role="alert" className="bg-red-50 text-red-600 p-3 rounded-lg mb-6 text-center border border-red-100">
+                <div role="alert" className="mb-6 rounded-2xl border border-red-100 bg-red-50 p-4 text-center text-sm font-semibold text-red-600">
                     {error}
                 </div>
             )}
@@ -119,13 +124,13 @@ const ForgotPassword = () => {
             {step === 'email' && (
                 <form onSubmit={handleRequestCode} className="space-y-6">
                     <div>
-                        <label htmlFor="reset-email" className="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+                        <label htmlFor="reset-email" className="mb-2 block text-sm font-bold text-neutral-700">Email address</label>
                         <input
                             id="reset-email"
                             type="email"
                             required
                             autoComplete="email"
-                            className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gray-700"
+                            className="field"
                             value={email}
                             onChange={(event) => setEmail(event.target.value)}
                         />
@@ -133,7 +138,7 @@ const ForgotPassword = () => {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full bg-gray-900 text-white font-bold py-3 rounded-lg hover:bg-black disabled:opacity-60"
+                        className="primary-button w-full"
                     >
                         {loading ? 'Sending...' : 'Send verification code'}
                     </button>
@@ -143,7 +148,7 @@ const ForgotPassword = () => {
             {step === 'otp' && (
                 <form onSubmit={handleVerifyCode} className="space-y-6">
                     <div>
-                        <label htmlFor="reset-otp" className="block text-sm font-semibold text-gray-700 mb-2">Verification code</label>
+                        <label htmlFor="reset-otp" className="mb-2 block text-sm font-bold text-neutral-700">Verification code</label>
                         <input
                             id="reset-otp"
                             type="text"
@@ -153,7 +158,7 @@ const ForgotPassword = () => {
                             maxLength={6}
                             required
                             placeholder="6-digit code"
-                            className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gray-700 text-center text-lg font-bold tracking-widest"
+                            className="field text-center text-lg font-black tracking-[0.3em]"
                             value={otp}
                             onChange={(event) => setOtp(event.target.value.replace(/\D/g, ''))}
                         />
@@ -161,7 +166,7 @@ const ForgotPassword = () => {
                     <button
                         type="submit"
                         disabled={loading || otp.length !== 6}
-                        className="w-full bg-gray-900 text-white font-bold py-3 rounded-lg hover:bg-black disabled:opacity-60"
+                        className="primary-button w-full"
                     >
                         {loading ? 'Verifying...' : 'Verify code'}
                     </button>
@@ -169,7 +174,7 @@ const ForgotPassword = () => {
                         type="button"
                         onClick={handleResendCode}
                         disabled={loading}
-                        className="w-full text-sm font-semibold text-gray-700 hover:underline disabled:opacity-60"
+                        className="w-full py-2 text-sm font-bold text-[#69852f] transition hover:text-neutral-950 disabled:opacity-60"
                     >
                         Resend code
                     </button>
@@ -179,7 +184,7 @@ const ForgotPassword = () => {
             {step === 'password' && (
                 <form onSubmit={handleResetPassword} className="space-y-6">
                     <div>
-                        <label htmlFor="new-password" className="block text-sm font-semibold text-gray-700 mb-2">New password</label>
+                        <label htmlFor="new-password" className="mb-2 block text-sm font-bold text-neutral-700">New password</label>
                         <div className="relative">
                             <input
                                 id="new-password"
@@ -187,7 +192,7 @@ const ForgotPassword = () => {
                                 required
                                 minLength={8}
                                 autoComplete="new-password"
-                                className="w-full px-4 py-3 pr-12 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gray-700"
+                                className="field pr-12"
                                 value={password}
                                 onChange={(event) => setPassword(event.target.value)}
                             />
@@ -195,15 +200,15 @@ const ForgotPassword = () => {
                                 type="button"
                                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                                 onClick={() => setShowPassword(!showPassword)}
-                                className="absolute inset-y-0 right-0 px-4 text-gray-500"
+                                className="absolute inset-y-0 right-0 rounded-r-xl px-4 text-gray-500 transition hover:text-neutral-950"
                             >
                                 {showPassword ? <FiEyeOff /> : <FiEye />}
                             </button>
                         </div>
-                        <p className="text-xs text-gray-500 mt-1">Use at least 8 characters.</p>
+                        <p className="mt-2 text-xs text-gray-500">Use at least 8 characters.</p>
                     </div>
                     <div>
-                        <label htmlFor="confirm-password" className="block text-sm font-semibold text-gray-700 mb-2">Confirm new password</label>
+                        <label htmlFor="confirm-password" className="mb-2 block text-sm font-bold text-neutral-700">Confirm new password</label>
                         <div className="relative">
                             <input
                                 id="confirm-password"
@@ -211,7 +216,7 @@ const ForgotPassword = () => {
                                 required
                                 minLength={8}
                                 autoComplete="new-password"
-                                className="w-full px-4 py-3 pr-12 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gray-700"
+                                className="field pr-12"
                                 value={confirmPassword}
                                 onChange={(event) => setConfirmPassword(event.target.value)}
                             />
@@ -219,7 +224,7 @@ const ForgotPassword = () => {
                                 type="button"
                                 aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                className="absolute inset-y-0 right-0 px-4 text-gray-500"
+                                className="absolute inset-y-0 right-0 rounded-r-xl px-4 text-gray-500 transition hover:text-neutral-950"
                             >
                                 {showConfirmPassword ? <FiEyeOff /> : <FiEye />}
                             </button>
@@ -228,7 +233,7 @@ const ForgotPassword = () => {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full bg-gray-900 text-white font-bold py-3 rounded-lg hover:bg-black disabled:opacity-60"
+                        className="primary-button w-full"
                     >
                         {loading ? 'Updating...' : 'Confirm password'}
                     </button>
@@ -238,7 +243,7 @@ const ForgotPassword = () => {
             {step === 'complete' && (
                 <Link
                     to="/login"
-                    className="block w-full text-center bg-gray-900 text-white font-bold py-3 rounded-lg hover:bg-black"
+                    className="primary-button w-full"
                 >
                     Go to sign in
                 </Link>
@@ -255,14 +260,15 @@ const ForgotPassword = () => {
                                 setError('');
                                 setOtp('');
                             }}
-                            className="text-sm font-semibold text-gray-700 hover:underline mr-3"
+                            className="mr-3 text-sm font-bold text-[#69852f] transition hover:text-neutral-950"
                         >
                             Use a different email
                         </button>
                     )}
-                    <Link to="/login" className="text-gray-900 font-bold hover:underline">Back to sign in</Link>
+                    <Link to="/login" className="font-bold text-neutral-900 transition hover:text-[#69852f]">Back to sign in</Link>
                 </p>
             )}
+        </div>
         </div>
     );
 };

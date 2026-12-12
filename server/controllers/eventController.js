@@ -2,6 +2,12 @@ const Event = require('../models/Event');
 const Booking = require('../models/Bookings');
 const Review = require('../models/Review');
 
+const isPastDate = (value) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return false;
+    return date.toISOString().slice(0, 10) < new Date().toISOString().slice(0, 10);
+};
+
 exports.getEvents = async (req, res) => {
     try {
         const filters = {};
@@ -13,7 +19,10 @@ exports.getEvents = async (req, res) => {
             if (req.query.from) filters.date.$gte = new Date(req.query.from);
             if (req.query.to) filters.date.$lte = new Date(req.query.to);
         }
-        if (!req.user || req.user.role !== 'admin') filters.status = 'published';
+        if (!req.user || req.user.role !== 'admin') {
+            // Legacy events without a status are shown as published in the admin UI.
+            filters.status = { $in: ['published', null] };
+        }
 
         const events = await Event.find(filters).populate('createdBy', 'name email');
         res.json(events);
@@ -38,6 +47,9 @@ exports.getEventById = async (req, res) => {
 exports.createEvent = async (req, res) => {
     try {
         const { title, description, date, startTime, endTime, location, category, totalSeats, ticketPrice, image, imageUrl, status } = req.body;
+        if (isPastDate(date)) {
+            return res.status(400).json({ message: 'Event date cannot be in the past' });
+        }
         if (!startTime || !endTime) {
             return res.status(400).json({ message: 'Start time and end time are required' });
         }
@@ -73,6 +85,9 @@ exports.createEvent = async (req, res) => {
 exports.updateEvent = async (req, res) => {
     try {
         const updates = { ...req.body };
+        if (updates.date && isPastDate(updates.date)) {
+            return res.status(400).json({ message: 'Event date cannot be in the past' });
+        }
         if (updates.startTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(updates.startTime)) {
             return res.status(400).json({ message: 'Invalid start time format' });
         }

@@ -4,15 +4,18 @@ import { FaCheckCircle } from 'react-icons/fa';
 const PaymentSuccess = () => {
     return (
         <div className="min-h-[70vh] flex flex-col items-center justify-center p-4">
-            <div className="bg-white p-10 rounded-3xl shadow-2xl max-w-md w-full text-center border-t-8 border-green-500 transform transition-all hover:-translate-y-1">
-                <FaCheckCircle className="text-green-500 text-7xl mx-auto mb-6 drop-shadow-sm" />
-                <h1 className="text-4xl font-black text-gray-900 mb-4">Booking Confirmed!</h1>
-                <p className="text-gray-500 mb-8 text-lg">Your ticket has been booked successfully. A confirmation email has been sent to your registered email address.</p>
-                <div className="space-y-4">
-                    <Link to="/dashboard" className="block w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-xl transition shadow-lg hover:shadow-xl">
+            <div className="surface-card w-full max-w-lg p-8 text-center sm:p-12">
+                <div className="mx-auto mb-6 flex h-[76px] w-[76px] items-center justify-center rounded-[25px] bg-[#edf4d8] shadow-inner">
+                    <FaCheckCircle className="text-3xl text-[#638329]" />
+                </div>
+                <p className="mb-2 text-[0.65rem] font-black uppercase tracking-[0.2em] text-[#7b8960]">You're on the list</p>
+                <h1 className="mb-4 text-3xl font-black tracking-[-0.05em] text-neutral-950 sm:text-4xl">Booking confirmed</h1>
+                <p className="mb-8 text-sm leading-7 text-neutral-500">Your ticket has been booked successfully. A confirmation email is on its way.</p>
+                <div className="space-y-3">
+                    <Link to="/dashboard" className="primary-button w-full">
                         View My Tickets
                     </Link>
-                    <Link to="/" className="block w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-4 px-6 rounded-xl transition">
+                    <Link to="/" className="secondary-button w-full">
                         Discover More Events
                     </Link>
                 </div>

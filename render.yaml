@@ -16,12 +16,16 @@ services:
         generateValue: true
       - key: EMAIL_USER
         sync: false
+      - key: EMAIL_PASS
+        sync: false
       - key: GMAIL_CLIENT_ID
         sync: false
       - key: GMAIL_CLIENT_SECRET
         sync: false
       - key: GMAIL_REFRESH_TOKEN
         sync: false
+      - key: REMINDER_TIMEZONE
+        value: Asia/Kolkata
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY

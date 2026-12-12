@@ -1,3 +1,5 @@
+const nodemailer = require('nodemailer');
+
 const GOOGLE_OAUTH_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const GMAIL_SEND_API_URL = 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send';
 
@@ -7,12 +9,21 @@ const getRequiredEmailConfig = () => {
     const clientSecret = process.env.GMAIL_CLIENT_SECRET;
     const refreshToken = process.env.GMAIL_REFRESH_TOKEN;
 
-    if (!senderEmail || !clientId || !clientSecret || !refreshToken) {
-        throw new Error('Email configuration is incomplete. Set EMAIL_USER, GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, and GMAIL_REFRESH_TOKEN.');
+    if (!senderEmail) {
+        throw new Error('Email configuration is incomplete. Set EMAIL_USER.');
     }
 
     if (!/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(senderEmail)) {
         throw new Error('EMAIL_USER must be a valid Gmail address.');
+    }
+
+    const emailPass = process.env.EMAIL_PASS;
+    if (emailPass) {
+        return { senderEmail, emailPass };
+    }
+
+    if (!clientId || !clientSecret || !refreshToken) {
+        throw new Error('Email configuration is incomplete. Set EMAIL_PASS or all Gmail OAuth credentials.');
     }
 
     return { senderEmail, clientId, clientSecret, refreshToken };
@@ -55,6 +66,25 @@ const sendEmail = async (recipient, subject, htmlContent) => {
     const emailConfig = getRequiredEmailConfig();
     if (typeof recipient !== 'string' || !/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(recipient)) {
         throw new Error('Recipient must be a valid email address.');
+    }
+
+    if (emailConfig.emailPass) {
+        const transporter = nodemailer.createTransport({
+            host: 'smtp.gmail.com',
+            port: 465,
+            secure: true,
+            auth: {
+                user: emailConfig.senderEmail,
+                pass: emailConfig.emailPass
+            }
+        });
+        await transporter.sendMail({
+            from: `EventSphere <${emailConfig.senderEmail}>`,
+            to: recipient,
+            subject,
+            html: htmlContent
+        });
+        return;
     }
 
     const accessToken = await getAccessToken(emailConfig);
@@ -101,6 +131,46 @@ const sendBookingEmail = async (userEmail, userName, eventTitle) => {
     console.log('Booking confirmation email sent.');
 };
 
+const escapeHtml = (value) => String(value || '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+}[character]));
+
+const sendEventReminderEmail = async (userEmail, userName, event) => {
+    const eventDate = new Date(event.date).toLocaleDateString('en-IN', {
+        timeZone: process.env.REMINDER_TIMEZONE || 'Asia/Kolkata',
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+    });
+    const eventTime = event.startTime && event.endTime
+        ? `<p><strong>Time:</strong> ${escapeHtml(event.startTime)} – ${escapeHtml(event.endTime)}</p>`
+        : '';
+    const eventLocation = event.location
+        ? `<p><strong>Location:</strong> ${escapeHtml(event.location)}</p>`
+        : '';
+
+    await sendEmail(
+        userEmail,
+        `Reminder: ${event.title} is tomorrow`,
+        `
+            <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+                <h2>Hi ${escapeHtml(userName)},</h2>
+                <p>This is a reminder that your event is tomorrow.</p>
+                <p><strong>${escapeHtml(event.title)}</strong></p>
+                <p><strong>Date:</strong> ${escapeHtml(eventDate)}</p>
+                ${eventTime}
+                ${eventLocation}
+                <p>We look forward to seeing you there!</p>
+            </div>
+        `
+    );
+};
+
 const sendOTPEmail = async (userEmail, otp, type) => {
     const titles = {
         account_verification: 'Verify your EventSphere Account',
@@ -136,4 +206,4 @@ const sendOTPEmail = async (userEmail, otp, type) => {
     console.log('OTP email sent.');
 };
 
-module.exports = { sendBookingEmail, sendOTPEmail };
+module.exports = { sendBookingEmail, sendOTPEmail, sendEventReminderEmail };

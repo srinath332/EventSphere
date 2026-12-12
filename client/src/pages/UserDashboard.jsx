@@ -2,7 +2,8 @@ import React, { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import api from '../utils/axios';
 import { Link, useNavigate } from 'react-router-dom';
-import { FaTicketAlt, FaTimesCircle } from 'react-icons/fa';
+import { FaDownload, FaTicketAlt, FaTimesCircle } from 'react-icons/fa';
+import { downloadBookingHistory } from '../utils/bookingExport';
 
 const UserDashboard = () => {
     const { user } = useContext(AuthContext);
@@ -40,63 +41,86 @@ const UserDashboard = () => {
         }
     };
 
-    if (loading) return <div className="text-center py-20 text-xl font-semibold">Loading dashboard...</div>;
+    if (loading) return <div className="surface-card h-[620px] animate-pulse" />;
 
     return (
-        <div className="max-w-6xl mx-auto">
-            <div className="bg-white rounded-2xl shadow-sm p-6 sm:p-8 mb-8 border border-gray-100 flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4 sm:gap-6">
-                <div className="w-20 h-20 bg-gray-200 text-gray-900 rounded-full flex items-center justify-center text-3xl font-bold uppercase tracking-widest shrink-0">
+        <div className="mx-auto w-full max-w-7xl">
+            <div className="relative mb-9 flex flex-col items-center gap-5 overflow-hidden rounded-[2rem] bg-[#171a14] p-6 text-center text-white shadow-[0_30px_75px_rgba(24,30,18,0.16)] sm:flex-row sm:p-9 sm:text-left">
+                <div className="absolute -right-10 -top-20 h-64 w-64 rounded-full border border-white/[0.08]" aria-hidden="true" />
+                <div className="absolute -right-2 -top-12 hidden h-48 w-48 rounded-full border border-[#d7f45b]/20 sm:block" aria-hidden="true" />
+                <div className="relative flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-[22px] bg-[#d7f45b] text-2xl font-black text-neutral-950 shadow-[0_10px_30px_rgba(215,244,91,0.18)]">
                     {user?.name.charAt(0)}
                 </div>
-                <div className="flex flex-col items-center sm:items-start">
-                    <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-2">Welcome, {user?.name}!</h1>
-                    <p className="text-gray-500 flex items-center justify-center sm:justify-start gap-2">
-                        <span className="w-2 h-2 rounded-full bg-green-500"></span> User Dashboard
+                <div className="relative">
+                    <p className="mb-2 text-[0.65rem] font-black uppercase tracking-[0.21em] text-[#d7f45b]">Your event space</p>
+                    <h1 className="text-3xl font-black tracking-[-0.05em] sm:text-4xl">Welcome, {user?.name}</h1>
+                    <p className="mt-2 text-sm text-white/60">
+                        {bookings.length} booking {bookings.length === 1 ? 'request' : 'requests'}
                     </p>
                 </div>
+                <Link to="/" className="relative mt-2 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/15 sm:ml-auto sm:mt-0">
+                    <FaTicketAlt size={13} /> Explore events <span aria-hidden="true">→</span>
+                </Link>
             </div>
 
-            <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-800 flex items-center gap-2 sm:gap-3">
-                    <FaTicketAlt className="text-gray-700" /> My Bookings requests
-                </h2>
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <p className="mb-1 text-[0.63rem] font-black uppercase tracking-[0.2em] text-[#7b8960]">Your plans</p>
+                    <h2 className="flex items-center gap-2.5 text-2xl font-black tracking-[-0.045em] text-neutral-950 sm:text-3xl">
+                        <FaTicketAlt className="text-[#718b36]" /> My bookings
+                    </h2>
+                </div>
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => downloadBookingHistory(bookings, user)}
+                        disabled={!bookings.length}
+                        className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-4 py-2.5 text-xs font-bold text-neutral-700 transition hover:border-neutral-300 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        <FaDownload /> Download CSV
+                    </button>
+                    <span className="rounded-full border border-black/[0.06] bg-white px-4 py-2 text-xs font-bold text-neutral-500">
+                        {bookings.length} total
+                    </span>
+                </div>
             </div>
 
             {bookings.length === 0 ? (
-                <div className="bg-white rounded-xl shadow-sm p-12 text-center border border-gray-100">
-                    <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <FaTicketAlt className="text-gray-300 text-3xl" />
+                <div className="surface-card px-6 py-16 text-center sm:py-20">
+                    <div className="mx-auto mb-5 flex h-[68px] w-[68px] items-center justify-center rounded-[22px] bg-[#f0f3e7] text-[#7c914e]">
+                        <FaTicketAlt className="text-2xl" />
                     </div>
-                    <p className="text-xl text-gray-500 mb-6 mt-4 font-medium">You haven't booked any events yet.</p>
-                    <Link to="/" className="inline-block bg-gray-900 hover:bg-black text-white font-bold py-3 px-8 rounded-lg transition shadow-md">
-                        Browse Events
+                    <p className="text-xl font-black tracking-tight text-neutral-900">Your next story starts here.</p>
+                    <p className="mx-auto mb-7 mt-2 max-w-md text-sm leading-6 text-neutral-500">You haven’t booked any events yet. Explore what’s happening and save your seat.</p>
+                    <Link to="/" className="primary-button">
+                        Browse experiences <span className="ml-2" aria-hidden="true">→</span>
                     </Link>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {bookings.map((booking) => (
-                        <div key={booking._id} className="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition border border-gray-100 flex flex-col">
-                            <div className="p-6 border-b border-gray-50 flex-grow">
+                        <div key={booking._id} className="group flex flex-col overflow-hidden rounded-[1.5rem] border border-black/[0.055] bg-white shadow-[0_10px_30px_rgba(25,31,18,0.04)] transition hover:-translate-y-1 hover:shadow-[0_20px_48px_rgba(25,31,18,0.1)]">
+                            <div className="flex-grow p-5 sm:p-6">
                                 {booking.eventId ? (
                                     <>
                                         <div className="flex justify-between items-start mb-4">
-                                            <h3 className="text-lg font-bold text-gray-900 leading-tight">{booking.eventId.title}</h3>
+                                            <h3 className="text-lg font-black leading-tight tracking-[-0.025em] text-gray-900">{booking.eventId.title}</h3>
                                             <div className="flex flex-col gap-1 items-end">
-                                                <span className={`px-2 py-1 text-[10px] font-black rounded uppercase tracking-wider ${booking.status === 'confirmed' ? 'bg-green-100 text-green-700' :
-                                                    booking.status === 'cancelled' ? 'bg-red-100 text-red-700' :
-                                                        'bg-yellow-100 text-yellow-700'
+                                                <span className={`rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.13em] ${booking.status === 'confirmed' ? 'bg-[#edf5d9] text-[#55731e]' :
+                                                    booking.status === 'cancelled' ? 'bg-red-50 text-red-700' :
+                                                        'bg-amber-50 text-amber-700'
                                                     }`}>
                                                     {booking.status}
                                                 </span>
                                                 {booking.status !== 'cancelled' && (
-                                                    <span className={`px-2 py-1 text-[10px] font-black rounded uppercase tracking-wider ${booking.paymentStatus === 'paid' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
+                                                    <span className={`rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.13em] ${booking.paymentStatus === 'paid' ? 'bg-blue-50 text-blue-700' : 'bg-neutral-100 text-neutral-600'
                                                         }`}>
                                                         {booking.paymentStatus.replace('_', ' ')}
                                                     </span>
                                                 )}
                                             </div>
                                         </div>
-                                        <div className="text-sm text-gray-500 mb-4 space-y-1">
+                                        <div className="mb-4 space-y-2.5 text-sm text-gray-500">
                                             <p><strong className="text-gray-700">Date:</strong> {new Date(booking.eventId.date).toLocaleDateString()}</p>
                                             <p><strong className="text-gray-700">Amount:</strong> {booking.amount === 0 ? 'Free' : `₹${booking.amount}`}</p>
                                             <p><strong className="text-gray-700">Requested:</strong> {new Date(booking.createdAt).toLocaleDateString()}</p>
@@ -106,16 +130,18 @@ const UserDashboard = () => {
                                     <p className="text-red-500 italic">Event details unavailable (might have been deleted)</p>
                                 )}
                             </div>
-                            <div className="p-4 bg-gray-50 flex justify-between items-center shrink-0">
+                            <div className="flex shrink-0 items-center justify-between border-t border-black/[0.045] bg-[#fafbf8] p-4">
                                 {booking.eventId && booking.status !== 'cancelled' ? (
                                     <>
-                                        <Link to={`/events/${booking.eventId._id}`} className="text-gray-900 font-semibold text-sm hover:underline">View Event</Link>
-                                        <button
-                                            onClick={() => cancelBooking(booking._id)}
-                                            className="text-red-500 font-semibold text-sm hover:text-red-700 transition flex items-center gap-1"
-                                        >
-                                            <FaTimesCircle /> Cancel
-                                        </button>
+                                        <Link to={`/events/${booking.eventId._id}`} className="text-sm font-bold text-neutral-900 transition hover:text-[#66812b]">View event <span aria-hidden="true">→</span></Link>
+                                        {booking.paymentStatus !== 'paid' && (
+                                            <button
+                                                onClick={() => cancelBooking(booking._id)}
+                                                className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold text-red-500 transition hover:bg-red-50 hover:text-red-700"
+                                            >
+                                                <FaTimesCircle /> Cancel
+                                            </button>
+                                        )}
                                     </>
                                 ) : (
                                     <div className="w-full text-center text-sm text-gray-500 italic">Booking Cancelled</div>

@@ -15,7 +15,9 @@ const bookingSchema = new mongoose.Schema({
         default: 'not_paid',
         required: true
     },
-    amount: { type: Number, required: true }
+    amount: { type: Number, required: true },
+    reminderSentAt: { type: Date, default: null },
+    reminderClaimedAt: { type: Date, default: null }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Booking', bookingSchema);

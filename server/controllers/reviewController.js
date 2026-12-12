@@ -1,5 +1,6 @@
 const Review = require('../models/Review');
 const Booking = require('../models/Bookings');
+const Event = require('../models/Event');
 
 exports.getEventReviews = async (req, res) => {
     try {
@@ -25,6 +26,13 @@ exports.createOrUpdateReview = async (req, res) => {
         const { rating, comment } = req.body;
         if (!Number.isInteger(Number(rating)) || Number(rating) < 1 || Number(rating) > 5) {
             return res.status(400).json({ message: 'Rating must be between 1 and 5' });
+        }
+        const event = await Event.findById(eventId);
+        if (!event) {
+            return res.status(404).json({ message: 'Event not found' });
+        }
+        if (event.status !== 'completed') {
+            return res.status(400).json({ message: 'Reviews are available after the event is completed' });
         }
         const booking = await Booking.findOne({
             userId: req.user.id,

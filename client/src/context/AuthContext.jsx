@@ -53,6 +53,49 @@ export const AuthProvider = ({ children }) => {
         };
     }, []);
 
+    useEffect(() => {
+        let isMounted = true;
+        let sessionChangeId = 0;
+
+        const syncSession = async (token) => {
+            const changeId = ++sessionChangeId;
+            if (!token) {
+                setUser(null);
+                localStorage.removeItem('userInfo');
+                return;
+            }
+
+            try {
+                const { data } = await api.get('/auth/me');
+                if (!isMounted || changeId !== sessionChangeId || localStorage.getItem('token') !== token) return;
+                setUser(data);
+                localStorage.setItem('userInfo', JSON.stringify(data));
+            } catch (error) {
+                if (!isMounted || changeId !== sessionChangeId || localStorage.getItem('token') !== token) return;
+                if (error.response?.status === 401) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('userInfo');
+                    setUser(null);
+                } else {
+                    console.error('Unable to sync login session between tabs:', error);
+                }
+            }
+        };
+
+        const handleStorageChange = (event) => {
+            if (event.key === 'token' || event.key === null) {
+                syncSession(event.key === null ? null : event.newValue);
+            }
+        };
+
+        window.addEventListener('storage', handleStorageChange);
+        return () => {
+            isMounted = false;
+            sessionChangeId += 1;
+            window.removeEventListener('storage', handleStorageChange);
+        };
+    }, []);
+
     const login = async (email, password) => {
         try {
             const { data } = await api.post('/auth/login', { email, password });

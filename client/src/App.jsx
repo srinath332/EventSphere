@@ -14,9 +14,9 @@ import ForgotPassword from './pages/ForgotPassword';
 function App() {
     return (
         <Router>
-            <div className="min-h-screen bg-gray-50 flex flex-col">
+            <div className="min-h-screen flex flex-col">
                 <Navbar />
-                <main className="container mx-auto flex w-full flex-1 flex-col px-4 py-8 sm:px-6 lg:px-8">
+                <main className="mx-auto flex w-full max-w-[1480px] flex-1 flex-col px-4 pb-10 pt-5 sm:px-6 sm:pb-14 sm:pt-8 lg:px-10">
                     <Routes>
                         <Route path="/" element={<Home />} />
                         <Route path="/events/:id" element={<EventDetail />} />
